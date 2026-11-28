@@ -352,22 +352,9 @@
     el._raf = requestAnimationFrame(step);
   }
 
-  // Wordmark letters rise one by one; the visually hidden tail stays whole for screen readers.
-  function splitWordmark() {
-    const h1 = document.querySelector(".hero h1");
-    if (!h1 || calm) return;
-    const word = h1.firstChild;
-    if (!word || word.nodeType !== 3) return;
-    const letters = [...word.textContent].map((c, i) => `<span class="ch" style="--i:${i}" aria-hidden="true">${c}</span>`).join("");
-    const wrap = document.createElement("span");
-    wrap.className = "word";
-    wrap.innerHTML = letters + `<span class="visually-hidden">${word.textContent}</span>`;
-    h1.replaceChild(wrap, word);
-  }
-
   // A slim bar slides in once the hero has left the screen.
   function miniBar() {
-    const bar = document.querySelector("[data-minibar]"), hero = document.querySelector(".hero");
+    const bar = document.querySelector("[data-minibar]"), hero = document.querySelector("[data-story]");
     if (!bar || !hero || !("IntersectionObserver" in window)) return;
     new IntersectionObserver(([en]) => {
       const show = !en.isIntersecting;
@@ -391,16 +378,11 @@
       document.querySelectorAll("video[autoplay]").forEach((v) => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
       return;
     }
-    const h1 = document.querySelector(".hero h1");
     const foot = document.querySelector(".foot-name");
     let ticking = false;
     function run() {
       ticking = false;
       const vh = innerHeight;
-      if (h1) {
-        const p = Math.min(1, Math.max(0, scrollY / vh));
-        h1.style.transform = `scale(${1 - p * 0.06})`;
-      }
       if (foot) {
         const r = foot.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, (vh - r.top) / vh));
@@ -411,66 +393,126 @@
     run();
   }
 
-  // Scroll scene: dive into the oak frame's print, dissolve inside it, pull back out of a walnut frame.
-  function tunnel() {
-    const sec = document.querySelector("[data-tunnel]");
+  // Scroll story: a print on the bench is framed in five chapters, then hung among others.
+  function story() {
+    const sec = document.querySelector("[data-story]");
     if (!sec) return;
-    const [stA, stB] = sec.querySelectorAll("[data-rig]");
-    makeFrame(stA, { arts: ["shower"], lazy: false }).set({ m: byId("oak-slim"), w: 40, h: 50, mat: "white-5" });
-    makeFrame(stB, { arts: ["fireworks"], lazy: false }).set({ m: byId("walnut-box"), w: 40, h: 50, mat: "ivory-5" });
-    const sides = [...sec.querySelectorAll("[data-side]")].map((st) => {
-      const [id, art] = st.dataset.side.split("|");
-      makeFrame(st, { arts: [art] }).set({ m: byId(id), w: 30, h: 40, mat: id === "brass-line" ? "white-5" : "none" });
-      return st.parentElement;
+    const stage = sec.querySelector(".story-stage"), obj = sec.querySelector(".obj");
+    const print = obj.querySelector(".print"), board = obj.querySelector(".mat-board"), glass = obj.querySelector(".glass"), streak = obj.querySelector(".streak");
+    const [bt, br, bb, bl] = obj.querySelectorAll(".bar");
+    const chaps = [...sec.querySelectorAll(".chap")], caption = sec.querySelector(".obj-caption");
+    const gal = [...sec.querySelectorAll("[data-g]")].map((st) => {
+      const [id, art] = st.dataset.g.split("|");
+      return { el: st.parentElement, f: makeFrame(st, { arts: [art] }), m: byId(id), mat: id === "brass-line" || id === "gallery-white" ? "white-5" : "none" };
     });
-    if (calm) return; // still version: the walnut frame among the others
-    sec.classList.add("live");
-    const rigA = stA.parentElement, rigB = stB.parentElement;
-    const inT = sec.querySelector(".tunnel-in"), outT = sec.querySelector(".tunnel-out");
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const geo = new Map();
+    const mix = (a, b, t) => a + (b - a) * t;
+    const dark = [24, 23, 21], light = [214, 211, 203];
+    // [fade-in start, fade-out start] in story progress; the first shows from the top, the last never leaves
+    const windows = [[-1, 0.1], [0.14, 0.34], [0.38, 0.52], [0.56, 0.66], [0.78, 2]];
+    const live = !calm;
+    if (live) sec.classList.add("live", "scene", "is-live");
+    let g = {};
 
-    // Scale that makes the print window fill the screen, zooming about its centre.
-    function measure() {
-      [rigA, rigB].forEach((rig) => {
-        rig.style.transform = "none";
-        const art = rig.querySelector(".art").getBoundingClientRect(), box = rig.getBoundingClientRect();
-        if (!art.width) return;
-        rig.style.transformOrigin = `${art.left - box.left + art.width / 2}px ${art.top - box.top + art.height / 2}px`;
-        geo.set(rig, Math.max(innerWidth / art.width, innerHeight / art.height) * 1.06);
+    function layout() {
+      const vw = innerWidth, vh = innerHeight, small = vw < 861;
+      const ratio = print.naturalWidth ? print.naturalWidth / print.naturalHeight : 1030 / 1500;
+      const ph = small ? Math.min(vh * 0.34, (vw * 0.56) / ratio) : Math.min(vh * 0.54, (vw * 0.3) / ratio);
+      const pw = ph * ratio, f = ph * 0.075, mm = ph * 0.13;
+      const W = pw + 2 * mm + 2 * f, H = ph + 2 * mm + 2 * f;
+      g = { vw, vh, ph, pw, f, mm, W, H,
+        c1: small ? [vw * 0.5, vh * 0.66] : [vw * 0.64, vh * 0.52],
+        c2: small ? [vw * 0.5, vh * 0.7] : [vw * 0.66, vh * 0.5],
+        s2: small ? 0.62 : 0.6 };
+      obj.style.width = `${W}px`; obj.style.height = `${H}px`;
+      Object.assign(print.style, { width: `${pw}px`, height: `${ph}px`, left: `${(W - pw) / 2}px`, top: `${(H - ph) / 2}px` });
+      bt.style.clipPath = `polygon(0 0, 100% 0, calc(100% - ${f}px) 100%, ${f}px 100%)`;
+      bb.style.clipPath = `polygon(${f}px 0, calc(100% - ${f}px) 0, 100% 100%, 0 100%)`;
+      bl.style.clipPath = `polygon(0 0, 100% ${f}px, 100% calc(100% - ${f}px), 0 100%)`;
+      br.style.clipPath = `polygon(0 ${f}px, 100% 0, 100% 100%, 0 calc(100% - ${f}px))`;
+      // gallery spots around the finished frame: [x, y, height] as viewport fractions
+      const spots = small
+        ? [[0.13, 0.6, 0.12], [0.87, 0.6, 0.12], [0.15, 0.88, 0.1], [0.85, 0.88, 0.1]]
+        : [[0.43, 0.3, 0.2], [0.89, 0.28, 0.24], [0.88, 0.76, 0.18], [0.44, 0.74, 0.17]];
+      gal.forEach((it, k) => {
+        const [x, y, hh] = spots[k];
+        const h = vh * hh, w = h * 0.8;
+        it.dir = x < 0.5 ? -1 : 1;
+        Object.assign(it.el.style, { width: `${w}px`, height: `${h}px`, left: `${x * vw - w / 2}px`, top: `${y * vh - h / 2}px` });
+        it.f.set({ m: it.m, w: 30, h: 40, mat: it.mat });
       });
-      run();
+      run(cur);
     }
-    function run() {
-      const r = sec.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - innerHeight));
-      const into = ease(clamp(p / 0.42)), out = ease(clamp((p - 0.56) / 0.34));
-      // exponential scale reads as steady travel through depth
-      rigA.style.transform = `scale(${Math.pow(geo.get(rigA) || 1, into)})`;
-      rigB.style.transform = `scale(${Math.pow(geo.get(rigB) || 1, 1 - out)})`;
-      const x = clamp((p - 0.46) / 0.08);
-      rigA.style.opacity = String(1 - x);
-      rigB.style.opacity = String(x);
-      const i = clamp(p / 0.08);
-      inT.style.opacity = String(1 - i);
-      inT.style.visibility = i >= 1 ? "hidden" : "visible";
-      inT.style.transform = `translateY(${-i * 40}px)`;
-      const o = clamp((p - 0.91) / 0.08);
-      outT.style.opacity = String(o);
-      outT.style.visibility = o <= 0 ? "hidden" : "visible";
-      outT.style.transform = `translateY(${(1 - o) * 32}px)`;
-      sides.forEach((s, k) => {
-        const q = ease(clamp((p - 0.72 - k * 0.04) / 0.16));
-        s.style.opacity = String(q);
-        s.style.transform = `translateX(${(1 - q) * (k % 2 ? 1 : -1) * 30}vw) rotate(${(1 - q) * (k % 2 ? 4 : -4)}deg)`;
+
+    // Progress glides toward the scroll position (spring-like smoothing) so wheel steps never jerk the scene.
+    let cur = null, raf = 0;
+    const target = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+    function tick() {
+      const t = target();
+      cur = cur == null ? t : cur + (t - cur) * 0.14;
+      if (Math.abs(t - cur) < 0.0004) cur = t;
+      run(cur);
+      raf = cur === t ? 0 : requestAnimationFrame(tick);
+    }
+    function run(prog) {
+      // the still version stops at the finished frame, before the pull back
+      const p = live ? (prog == null ? target() : prog) : 0.67;
+      const { W, H, pw, ph, f, mm, vw, vh } = g;
+      // chapter 1: the print settles on the bench
+      const k1 = ease(clamp(p / 0.1));
+      print.style.transform = `rotate(${-6 + 6 * k1}deg) translateY(${(1 - k1) * 24}px)`;
+      // chapter 3: the mat grows; frame and glass sit around it
+      const m = ease(clamp((p - 0.36) / 0.16)), mp = mm * m;
+      const ix = (W - pw) / 2 - mp, iy = (H - ph) / 2 - mp, iw = pw + 2 * mp, ih = ph + 2 * mp;
+      Object.assign(board.style, { left: `${ix}px`, top: `${iy}px`, width: `${iw}px`, height: `${ih}px`, opacity: m > 0 ? "1" : "0" });
+      Object.assign(glass.style, { left: `${ix}px`, top: `${iy}px`, width: `${iw}px`, height: `${ih}px` });
+      const ox = ix - f, oy = iy - f, ow = iw + 2 * f, oh = ih + 2 * f;
+      Object.assign(bt.style, { left: `${ox}px`, top: `${oy}px`, width: `${ow}px`, height: `${f}px` });
+      Object.assign(bb.style, { left: `${ox}px`, top: `${oy + oh - f}px`, width: `${ow}px`, height: `${f}px` });
+      Object.assign(bl.style, { left: `${ox}px`, top: `${oy}px`, width: `${f}px`, height: `${oh}px` });
+      Object.assign(br.style, { left: `${ox + ow - f}px`, top: `${oy}px`, width: `${f}px`, height: `${oh}px` });
+      // chapter 2: four lengths slide in from the four edges, one after another
+      [[bt, 0, -1], [br, 1, 0], [bb, 0, 1], [bl, 0, 1]].forEach(([el, dx, dy], i) => {
+        const b = ease(clamp((p - 0.13 - i * 0.04) / 0.14));
+        el.style.visibility = b > 0 ? "visible" : "hidden";
+        el.style.transform = `translate(${(1 - b) * dx * vw}px, ${(1 - b) * dy * vh}px)`;
+      });
+      // chapter 4: the glass slides down, then light crosses it
+      const gl = ease(clamp((p - 0.54) / 0.08));
+      glass.style.opacity = String(gl);
+      glass.style.transform = `translateY(${-(1 - gl) * H * 0.5}px)`;
+      streak.style.transform = `translateX(${mix(-140, 360, clamp((p - 0.6) / 0.1))}%) skewX(-12deg)`;
+      // chapter 5: the camera pulls back, the bench becomes a wall, other frames are hung
+      const z = ease(clamp((p - 0.68) / 0.14));
+      const cx = mix(g.c1[0], g.c2[0], z), cy = mix(g.c1[1], g.c2[1], z), sc = mix(1, g.s2, z);
+      if (live) obj.style.transform = `translate(${cx - W / 2}px, ${cy - H / 2}px) scale(${sc})`;
+      const lt = clamp((p - 0.68) / 0.1);
+      stage.style.backgroundColor = live ? `rgb(${dark.map((d, i) => Math.round(mix(d, light[i], lt))).join(",")})` : "";
+      sec.dataset.light = String(lt > 0.5);
+      gal.forEach((it, k) => {
+        const q = ease(clamp((p - 0.74 - k * 0.035) / 0.12));
+        it.el.style.opacity = String(q);
+        it.el.style.visibility = q > 0 ? "visible" : "hidden";
+        it.el.style.transform = `translate(${(1 - q) * it.dir * 40}vw, ${(1 - q) * 40}px) rotate(${(1 - q) * it.dir * 6}deg)`;
+      });
+      const cap = clamp((p - 0.84) / 0.06);
+      Object.assign(caption.style, { opacity: String(cap), left: `${cx}px`, top: `${cy + (H * sc) / 2 + 16}px` });
+      // chapter text: fade and rise in, fade and rise out
+      if (live) chaps.forEach((el, i) => {
+        const [a, b] = windows[i];
+        const vin = a < 0 ? 1 : clamp((p - a) / 0.03), vout = 1 - clamp((p - b) / 0.03);
+        const v = Math.min(vin, vout);
+        el.style.opacity = String(v);
+        el.style.visibility = v <= 0 ? "hidden" : "visible";
+        el.style.setProperty("--dy", `${vin < 1 ? (1 - vin) * 40 : -(1 - vout) * 40}px`);
       });
     }
-    let ticking = false;
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; run(); }); } }, { passive: true });
-    addEventListener("resize", () => requestAnimationFrame(measure));
-    requestAnimationFrame(() => requestAnimationFrame(measure));
-    addEventListener("load", measure);
+
+    if (live) addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    addEventListener("resize", () => requestAnimationFrame(layout));
+    if (!print.complete) print.addEventListener("load", layout, { once: true });
+    layout();
   }
 
   /* ---------------- pages ---------------- */
@@ -701,12 +743,11 @@
   /* ---------------- boot ---------------- */
 
   document.addEventListener("DOMContentLoaded", () => {
-    splitWordmark();
     miniBar();
     renderBar();
     renderFoot();
     const page = document.body.dataset.page;
-    if (page === "home") { initHome(); tunnel(); }
+    if (page === "home") { initHome(); story(); }
     if (page === "shop") initShop();
     if (page === "product") initProduct();
     if (page === "cart") initCart();
