@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@800&family=Literata:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23b78d5e%22/%3E%3Crect x=%226%22 y=%226%22 width=%2220%22 height=%2220%22 fill=%22%23e8e8e3%22/%3E%3Crect x=%2210%22 y=%2210%22 width=%2212%22 height=%2212%22 fill=%22%23181715%22/%3E%3C/svg%3E">
+  <title>Your cart · PickFrame</title>
+  <meta name="description" content="The frames you have chosen, and where to send them.">
+</head>
+<body data-page="cart">
+<header class="bar" data-bar></header>
+<main>
+  <div class="page-title-block" data-reveal>
+    <h1 class="wordmark">Your cart</h1>
+    <p class="lead">Each frame is cut after you order, so check the print sizes before you send it.</p>
+  </div>
+  <div class="cart-layout">
+    <section class="cart-list" aria-label="Frames in your cart" data-cart-list data-reveal></section>
+    <aside class="summary" aria-labelledby="sum-title" data-summary hidden>
+      <h2 id="sum-title">Order</h2>
+      <div class="sum-row"><span>Frames</span><span data-sub></span></div>
+      <div class="sum-row"><span>Delivery</span><span data-ship></span></div>
+      <p class="ship-note" data-ship-note></p>
+      <div class="sum-row total"><span>Total</span><span data-total></span></div>
+      <form data-checkout novalidate>
+        <label class="field">Full name<input class="input" name="name" autocomplete="name" required></label>
+        <label class="field">Phone<input class="input" name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="field">Address<input class="input" name="address" autocomplete="street-address" required></label>
+        <div class="two">
+          <label class="field">City<input class="input" name="city" autocomplete="address-level2" required></label>
+          <label class="field">PIN code<input class="input" name="pin" inputmode="numeric" pattern="[0-9]{6}" autocomplete="postal-code" required aria-describedby="pin-note"></label>
+        </div>
+        <p class="ship-note" id="pin-note">Six digits</p>
+        <button class="btn btn-accent" type="submit">Send the order <span data-icon="arrow"></span></button>
+        <p class="ship-note">Opens your email with the order written out. We reply to confirm it and to take payment.</p>
+      </form>
+    </aside>
+  </div>
+</main>
+<footer data-foot></footer>
+<script src="assets/app.js"></script>
+</body>
+</html>
