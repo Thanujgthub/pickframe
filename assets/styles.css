@@ -554,3 +554,31 @@ h1, h2, h3 { margin: 0; }
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 }
+
+/* ---------- scroll scene: through the frame ---------- */
+
+.tunnel { position: relative; background: var(--wall); }
+.tunnel-stage { position: relative; height: 100svh; overflow: hidden; }
+.tunnel.live { height: 420svh; }
+.tunnel.live .tunnel-stage { position: sticky; top: 0; }
+.rig { position: absolute; inset: 0; will-change: transform, opacity; }
+.rig .stage { padding: calc(56px + 18svh) 30vw 8svh; }
+.rig-a, .tunnel-in { display: none; }
+.tunnel.live .rig-a, .tunnel.live .tunnel-in { display: block; }
+.side { position: absolute; width: 15vw; height: 30svh; will-change: transform, opacity; }
+.side .stage { padding: 6%; }
+.s1 { left: 4vw; top: 40svh; }
+.s2 { right: 5vw; top: 16svh; }
+.s3 { right: 15vw; bottom: 4svh; width: 12vw; height: 24svh; }
+.tunnel-in { position: absolute; left: var(--margin); top: calc(56px + 4svh); max-width: 22ch; will-change: transform, opacity; }
+.tunnel-out { position: absolute; left: var(--margin); top: calc(56px + 3svh); max-width: 40ch; will-change: transform, opacity; }
+.tunnel-out p { margin-top: 12px; max-width: 36ch; }
+.tunnel-in, .tunnel-out { z-index: 2; }
+@media (min-width: 861px) { .tunnel-out, .tunnel-in { max-width: calc(30vw - var(--margin) - 24px); } }
+@media (max-width: 860px) {
+  .rig .stage { padding: calc(56px + 22svh) 12vw 24svh; }
+  .side { width: 26vw; height: 18svh; }
+  .s1 { left: 3vw; top: auto; bottom: 3svh; }
+  .s2 { right: 3vw; top: auto; bottom: 3svh; }
+  .s3 { display: none; }
+}

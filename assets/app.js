@@ -411,6 +411,68 @@
     run();
   }
 
+  // Scroll scene: dive into the oak frame's print, dissolve inside it, pull back out of a walnut frame.
+  function tunnel() {
+    const sec = document.querySelector("[data-tunnel]");
+    if (!sec) return;
+    const [stA, stB] = sec.querySelectorAll("[data-rig]");
+    makeFrame(stA, { arts: ["shower"], lazy: false }).set({ m: byId("oak-slim"), w: 40, h: 50, mat: "white-5" });
+    makeFrame(stB, { arts: ["fireworks"], lazy: false }).set({ m: byId("walnut-box"), w: 40, h: 50, mat: "ivory-5" });
+    const sides = [...sec.querySelectorAll("[data-side]")].map((st) => {
+      const [id, art] = st.dataset.side.split("|");
+      makeFrame(st, { arts: [art] }).set({ m: byId(id), w: 30, h: 40, mat: id === "brass-line" ? "white-5" : "none" });
+      return st.parentElement;
+    });
+    if (calm) return; // still version: the walnut frame among the others
+    sec.classList.add("live");
+    const rigA = stA.parentElement, rigB = stB.parentElement;
+    const inT = sec.querySelector(".tunnel-in"), outT = sec.querySelector(".tunnel-out");
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const geo = new Map();
+
+    // Scale that makes the print window fill the screen, zooming about its centre.
+    function measure() {
+      [rigA, rigB].forEach((rig) => {
+        rig.style.transform = "none";
+        const art = rig.querySelector(".art").getBoundingClientRect(), box = rig.getBoundingClientRect();
+        if (!art.width) return;
+        rig.style.transformOrigin = `${art.left - box.left + art.width / 2}px ${art.top - box.top + art.height / 2}px`;
+        geo.set(rig, Math.max(innerWidth / art.width, innerHeight / art.height) * 1.06);
+      });
+      run();
+    }
+    function run() {
+      const r = sec.getBoundingClientRect();
+      const p = clamp(-r.top / (r.height - innerHeight));
+      const into = ease(clamp(p / 0.42)), out = ease(clamp((p - 0.56) / 0.34));
+      // exponential scale reads as steady travel through depth
+      rigA.style.transform = `scale(${Math.pow(geo.get(rigA) || 1, into)})`;
+      rigB.style.transform = `scale(${Math.pow(geo.get(rigB) || 1, 1 - out)})`;
+      const x = clamp((p - 0.46) / 0.08);
+      rigA.style.opacity = String(1 - x);
+      rigB.style.opacity = String(x);
+      const i = clamp(p / 0.08);
+      inT.style.opacity = String(1 - i);
+      inT.style.visibility = i >= 1 ? "hidden" : "visible";
+      inT.style.transform = `translateY(${-i * 40}px)`;
+      const o = clamp((p - 0.91) / 0.08);
+      outT.style.opacity = String(o);
+      outT.style.visibility = o <= 0 ? "hidden" : "visible";
+      outT.style.transform = `translateY(${(1 - o) * 32}px)`;
+      sides.forEach((s, k) => {
+        const q = ease(clamp((p - 0.72 - k * 0.04) / 0.16));
+        s.style.opacity = String(q);
+        s.style.transform = `translateX(${(1 - q) * (k % 2 ? 1 : -1) * 30}vw) rotate(${(1 - q) * (k % 2 ? 4 : -4)}deg)`;
+      });
+    }
+    let ticking = false;
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; run(); }); } }, { passive: true });
+    addEventListener("resize", () => requestAnimationFrame(measure));
+    requestAnimationFrame(() => requestAnimationFrame(measure));
+    addEventListener("load", measure);
+  }
+
   /* ---------------- pages ---------------- */
 
   function initHome() {
@@ -644,7 +706,7 @@
     renderBar();
     renderFoot();
     const page = document.body.dataset.page;
-    if (page === "home") initHome();
+    if (page === "home") { initHome(); tunnel(); }
     if (page === "shop") initShop();
     if (page === "product") initProduct();
     if (page === "cart") initCart();
