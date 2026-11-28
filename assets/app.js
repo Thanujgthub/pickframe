@@ -598,6 +598,49 @@
     layout();
   }
 
+  // Workshop scene: while pinned, the receipt feeds out of the printer one day at a time and the
+  // matching day lights up on the left. On phones it runs unpinned as the printer scrolls into view.
+  function works() {
+    const sec = document.querySelector("[data-works]");
+    if (!sec) return;
+    const printer = sec.querySelector(".printer"), slip = printer.querySelector(".slip");
+    const groups = [...slip.querySelectorAll("[data-group]")], days = [...sec.querySelectorAll(".days li")];
+    const lines = [...slip.querySelectorAll("li")], result = slip.querySelector(".result"), bg = sec.querySelector(".works-bg");
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    let live = false;
+    if (calm) { bg.removeAttribute("autoplay"); bg.pause(); }
+
+    function layout() {
+      live = !calm && innerWidth >= 861;
+      sec.classList.toggle("live", live);
+      sec.classList.toggle("scene", live);
+      sec.classList.toggle("is-live", live);
+      printer.style.transform = "";
+      if (live) printer.style.transform = `scale(${Math.min(1, (innerHeight - 150) / (slip.offsetHeight + 14))})`;
+      run();
+    }
+    function run() {
+      let f;
+      if (calm) f = 1;
+      else if (live) { const r = sec.getBoundingClientRect(); f = clamp((-r.top / (r.height - innerHeight)) / 0.88); }
+      else { const r = printer.getBoundingClientRect(); f = clamp((innerHeight - r.top) / (innerHeight * 0.9)); }
+      // the paper rises out of the slot below it, first line leading; unpinned it only rises a little,
+      // so nothing sits hidden at rest
+      slip.style.transform = `translateY(${(1 - f) * (live ? 86 : 18)}%)`;
+      lines.forEach((li, i) => { li.dataset.on = String(f >= ((i + 0.6) / lines.length) * 0.94); });
+      const day = Math.min(groups.length - 1, Math.floor(f * groups.length * 0.999));
+      const state = (i) => (i < day ? "done" : i === day ? "now" : "next");
+      groups.forEach((g, i) => { g.dataset.state = state(i); });
+      days.forEach((d, i) => { d.dataset.state = f >= 0.995 ? "done" : state(i); });
+      result.dataset.on = String(f >= 0.99);
+      if (!calm) bg.style.transform = `scale(${1.18 - 0.18 * f})`;
+    }
+    let queued = false;
+    addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; run(); }); } }, { passive: true });
+    addEventListener("resize", () => requestAnimationFrame(layout));
+    layout();
+  }
+
   /* ---------------- pages ---------------- */
 
   function initHome() {
@@ -650,14 +693,6 @@
       toast(`<span>${m.name}, ${sizeLabel(state.w, state.h)}, added</span><a href="cart.html">View cart</a>`);
     });
 
-    // the second wall's picture follows the section being read
-    const wall2 = walls[1];
-    if (wall2 && "IntersectionObserver" in window) {
-      const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-        if (en.isIntersecting) { wall2.art = en.target.dataset.art; paint(); }
-      }), { rootMargin: "-45% 0px -45% 0px" });
-      document.querySelectorAll("[data-art-section]").forEach((s) => io.observe(s));
-    }
     builder.sync();
 
     // mouldings drawn end on
@@ -668,6 +703,10 @@
         ${profileSVG(m, scale)}
         <span><span class="name">${m.name}</span><br><span class="meta">${cm(m.width)} × ${cm(m.depth)} cm<br>from ${fmt(fromPrice(m))}</span></span>
       </a>`).join("");
+
+    // a framed botanical plate beside the prices
+    const pf = document.querySelector("[data-prices-frame]");
+    if (pf) makeFrame(pf, { arts: ["flowers"], tilt: true }).set({ m: byId("gallery-white"), w: 40, h: 50, mat: "white-5" });
 
     // prices like a menu, all for an A3 print
     const a3 = SIZES[1], oak = byId("oak-slim");
@@ -830,7 +869,7 @@
     renderBar();
     renderFoot();
     const page = document.body.dataset.page;
-    if (page === "home") { initHome(); story(); rackScene(); }
+    if (page === "home") { initHome(); story(); rackScene(); works(); }
     if (page === "shop") initShop();
     if (page === "product") initProduct();
     if (page === "cart") initCart();

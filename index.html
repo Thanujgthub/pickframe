@@ -133,73 +133,82 @@
 </div>
 </section>
 
-<div class="split split-2">
-  <aside class="wall-col" aria-label="Your frame, with another print">
-    <div class="wall" data-wall="fireworks" data-fx="hang">
-      <div class="stage"></div>
-      <p class="wall-caption"><span class="spec" data-spec></span><span class="credit" data-credit></span></p>
-    </div>
-  </aside>
-
-  <div class="read-col">
-    <section class="slip-section" id="workshop" aria-labelledby="workshop-title" data-art-section data-art="fireworks">
+<section class="works" id="workshop" aria-labelledby="workshop-title" data-works>
+  <div class="works-stage">
+    <video class="works-bg" autoplay muted loop playsinline preload="metadata" poster="assets/img/carpentry-03-poster.jpg" aria-hidden="true">
+      <source src="assets/img/carpentry-03.webm" type="video/webm">
+    </video>
+    <div class="works-copy">
       <h2 class="h2" id="workshop-title">From order to wall</h2>
-      <p>Each frame is made for one order. This is the week yours spends with us.</p>
-      <figure class="clip" data-reveal>
-        <div class="clip-media"><video data-fx="zoom" autoplay muted loop playsinline preload="metadata" poster="assets/img/carpentry-03-poster.jpg" width="854" height="480" aria-label="Hands feeding a length of timber across a jointer to plane it straight">
-          <source src="assets/img/carpentry-03.webm" type="video/webm">
-        </video></div>
-        <figcaption>Planing timber straight on a jointer, the first step towards any moulding.</figcaption>
-      </figure>
-      <div class="printer" data-fx="print"><div class="slip">
-        <h3>Day one</h3>
-        <ul>
-          <li><span class="what">Order placed</span><span class="dots"></span><span class="when">any hour</span></li>
-          <li><span class="what">Print size and mat checked by a framer</span><span class="dots"></span><span class="when">same day</span></li>
-        </ul>
-        <h3>Day two</h3>
-        <ul>
-          <li><span class="what">Moulding cut at 45°</span><span class="dots"></span><span class="when">20 min</span></li>
-          <li><span class="what">Corners glued and pinned</span><span class="dots"></span><span class="when">overnight</span></li>
-        </ul>
-        <h3>Day three</h3>
-        <ul>
-          <li><span class="what">Mat window cut with a bevel</span><span class="dots"></span><span class="when">15 min</span></li>
-          <li><span class="what">Glass cut, cleaned and fitted</span><span class="dots"></span><span class="when">20 min</span></li>
-          <li><span class="what">Backing and D-rings fitted</span><span class="dots"></span><span class="when">10 min</span></li>
-        </ul>
-        <h3>Days four to six</h3>
-        <ul>
-          <li><span class="what">Packed in corner guards</span><span class="dots"></span><span class="when">day four</span></li>
-          <li><span class="what">With the courier</span><span class="dots"></span><span class="when">2 to 3 days</span></li>
-        </ul>
+      <p class="lead">Each frame is made for one order. This is the week yours spends with us.</p>
+      <ol class="days">
+        <li data-state="now"><h3>Day one</h3><p>Your order arrives, and a framer checks the print size and mat before anything is cut.</p></li>
+        <li data-state="next"><h3>Day two</h3><p>The moulding is cut at 45°, then glued and pinned overnight.</p></li>
+        <li data-state="next"><h3>Day three</h3><p>The mat window is bevelled, the glass is cut and cleaned, and the backing goes on.</p></li>
+        <li data-state="next"><h3>Days four to six</h3><p>Packed in corner guards and handed to the courier.</p></li>
+      </ol>
+    </div>
+    <div class="printer">
+      <div class="slip">
+        <div class="slip-day" data-group>
+          <h3>Day one</h3>
+          <ul>
+            <li><span class="what">Order placed</span><span class="dots"></span><span class="when">any hour</span></li>
+            <li><span class="what">Print size and mat checked by a framer</span><span class="dots"></span><span class="when">same day</span></li>
+          </ul>
+        </div>
+        <div class="slip-day" data-group>
+          <h3>Day two</h3>
+          <ul>
+            <li><span class="what">Moulding cut at 45°</span><span class="dots"></span><span class="when">20 min</span></li>
+            <li><span class="what">Corners glued and pinned</span><span class="dots"></span><span class="when">overnight</span></li>
+          </ul>
+        </div>
+        <div class="slip-day" data-group>
+          <h3>Day three</h3>
+          <ul>
+            <li><span class="what">Mat window cut with a bevel</span><span class="dots"></span><span class="when">15 min</span></li>
+            <li><span class="what">Glass cut, cleaned and fitted</span><span class="dots"></span><span class="when">20 min</span></li>
+            <li><span class="what">Backing and D-rings fitted</span><span class="dots"></span><span class="when">10 min</span></li>
+          </ul>
+        </div>
+        <div class="slip-day" data-group>
+          <h3>Days four to six</h3>
+          <ul>
+            <li><span class="what">Packed in corner guards</span><span class="dots"></span><span class="when">day four</span></li>
+            <li><span class="what">With the courier</span><span class="dots"></span><span class="when">2 to 3 days</span></li>
+          </ul>
+        </div>
         <div class="result"><span>A frame ready to hang</span><span>6 working days</span></div>
-      </div></div>
-    </section>
-
-    <section class="prices" id="prices" aria-labelledby="prices-title" data-art-section data-art="flowers">
-      <h2 class="h2" id="prices-title">Sizes and prices</h2>
-      <p class="lead" style="margin-top:24px;max-width:34ch">Set here for an A3 print. Every other size is priced live as you choose it.</p>
-      <div data-menu></div>
-    </section>
-
-    <section class="faq" id="questions" aria-labelledby="faq-title" data-art-section data-art="sunset">
-      <h2 class="h2" id="faq-title">Before you order</h2>
-      <div class="faq-text" data-fx="rise">
-        <p><strong>How do I measure my print?</strong> Measure the paper from edge to edge, width first, in centimetres. If you only want the image to show, measure the image and add a mat.</p>
-        <p><strong>Is the size I enter the size of the frame?</strong> No, it is the size of the print. The mat and moulding go around it, and the card under the frame shows the outside size before you order.</p>
-        <p><strong>How does my print get into the frame?</strong> Frames arrive empty with the glass fitted. Turn the clips at the back, lift out the backing board, lay your print in and close it again. No tools needed.</p>
-        <p><strong>What does a mat do?</strong> It holds the print off the glass and gives it a quiet margin. The window is cut 3 mm smaller than your print on each side, so the paper edges stay hidden.</p>
-        <p><strong>Which glazing should I choose?</strong> Clear glass suits most prints. Acrylic is lighter and does not shatter, so it is better in children's rooms and above 50 × 70 cm. Museum glass almost hides reflections and filters most UV light.</p>
-        <p><strong>Can you frame something thick?</strong> Choose Walnut Box or Charcoal Box. Their rebates are 2.2 and 2.6 cm deep, enough for fabric, medals or a small object on board.</p>
-        <p><strong>How big can a custom frame be?</strong> Any width and height from 10 to 120 cm, to the millimetre. Prices change with the size as you type it.</p>
-        <p><strong>How long does it take?</strong> About six working days from order to door: three in the workshop and two to three with the courier.</p>
-        <p><strong>What if it arrives damaged?</strong> Send a photo of the frame and the box within 48 hours and we cut and send a new one.</p>
-        <p><strong>Can I return a frame?</strong> Standard sizes can be returned unused within 14 days. Custom sizes are cut for your print alone, so we take them back only if they are faulty.</p>
       </div>
-    </section>
+    </div>
   </div>
-</div>
+</section>
+
+<section class="prices" id="prices" aria-labelledby="prices-title">
+  <div class="prices-head">
+    <h2 class="h2" id="prices-title">Sizes and prices</h2>
+    <p class="lead">Set here for an A3 print. Every other size is priced live as you choose it.</p>
+    <div class="prices-frame" data-fx="hang"><div class="stage" data-prices-frame></div></div>
+  </div>
+  <div class="menu" data-menu></div>
+</section>
+
+<section class="faq" id="questions" aria-labelledby="faq-title">
+  <h2 class="h2" id="faq-title">Before you order</h2>
+  <div class="faq-text" data-fx="rise">
+    <p><strong>How do I measure my print?</strong> Measure the paper from edge to edge, width first, in centimetres. If you only want the image to show, measure the image and add a mat.</p>
+    <p><strong>Is the size I enter the size of the frame?</strong> No, it is the size of the print. The mat and moulding go around it, and the card under the frame shows the outside size before you order.</p>
+    <p><strong>How does my print get into the frame?</strong> Frames arrive empty with the glass fitted. Turn the clips at the back, lift out the backing board, lay your print in and close it again. No tools needed.</p>
+    <p><strong>What does a mat do?</strong> It holds the print off the glass and gives it a quiet margin. The window is cut 3 mm smaller than your print on each side, so the paper edges stay hidden.</p>
+    <p><strong>Which glazing should I choose?</strong> Clear glass suits most prints. Acrylic is lighter and does not shatter, so it is better in children's rooms and above 50 × 70 cm. Museum glass almost hides reflections and filters most UV light.</p>
+    <p><strong>Can you frame something thick?</strong> Choose Walnut Box or Charcoal Box. Their rebates are 2.2 and 2.6 cm deep, enough for fabric, medals or a small object on board.</p>
+    <p><strong>How big can a custom frame be?</strong> Any width and height from 10 to 120 cm, to the millimetre. Prices change with the size as you type it.</p>
+    <p><strong>How long does it take?</strong> About six working days from order to door: three in the workshop and two to three with the courier.</p>
+    <p><strong>What if it arrives damaged?</strong> Send a photo of the frame and the box within 48 hours and we cut and send a new one.</p>
+    <p><strong>Can I return a frame?</strong> Standard sizes can be returned unused within 14 days. Custom sizes are cut for your print alone, so we take them back only if they are faulty.</p>
+  </div>
+</section>
 
 </main>
 
