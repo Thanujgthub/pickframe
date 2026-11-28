@@ -323,7 +323,7 @@
   function productCard(m) {
     return `
       <a class="product-card" href="product.html?id=${m.id}">
-        <div class="thumb"><div class="stage" data-card="${m.id}"></div></div>
+        <div class="thumb" data-fx="drift"><div class="stage" data-card="${m.id}"></div></div>
         <div class="row"><span class="name">${m.name}</span><span>from ${fmt(fromPrice(m))}</span></div>
         <div class="meta">${m.wood}, ${cm(m.width)} cm face</div>
       </a>`;
@@ -364,7 +364,6 @@
   }
 
   function reveal() {
-    document.querySelectorAll(".slip li").forEach((li, i) => li.style.setProperty("--n", i));
     const els = document.querySelectorAll("[data-reveal], .h2");
     if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
@@ -399,7 +398,7 @@
     if (!sec) return;
     const stage = sec.querySelector(".story-stage"), obj = sec.querySelector(".obj");
     const print = obj.querySelector(".print"), board = obj.querySelector(".mat-board"), glass = obj.querySelector(".glass"), streak = obj.querySelector(".streak");
-    const [bt, br, bb, bl] = obj.querySelectorAll(".bar");
+    const [bt, br, bb, bl] = obj.querySelectorAll(".rail");
     const chaps = [...sec.querySelectorAll(".chap")], caption = sec.querySelector(".obj-caption");
     const gal = [...sec.querySelectorAll("[data-g]")].map((st) => {
       const [id, art] = st.dataset.g.split("|");
@@ -515,6 +514,90 @@
     layout();
   }
 
+  // Scroll-linked effects for any element with data-fx. Positions are read every frame,
+  // so lists re-rendered by filters or cart edits pick the effect up on their own.
+  // Transform only, never opacity: content stays readable wherever the page is opened.
+  function scrollFx() {
+    if (calm) return;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const out = (t) => 1 - Math.pow(1 - t, 3);
+    let queued = false;
+    function run() {
+      queued = false;
+      const vh = innerHeight;
+      document.querySelectorAll("[data-fx]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const enter = out(clamp((vh - r.top) / (vh * 0.7)));
+        const pass = clamp((vh - r.top) / (vh + r.height));
+        switch (el.dataset.fx) {
+          case "rise":
+            for (const k of el.children) {
+              const kr = k.getBoundingClientRect();
+              const e = out(clamp((vh - kr.top + 80) / (vh * 0.35)));
+              k.style.transform = `translateY(${(1 - e) * 72}px)`;
+            }
+            break;
+          case "parallax":
+            el.style.transform = `translateY(${(pass - 0.5) * (+el.dataset.speed || 0.15) * vh}px)`;
+            break;
+          case "zoom":
+            el.style.transform = `scale(${1 + 0.24 * (1 - enter)})`;
+            break;
+          case "hang":
+            el.style.transform = `translateY(${(1 - enter) * 90}px) scale(${0.88 + 0.12 * enter}) rotate(${(1 - enter) * -2}deg)`;
+            break;
+          case "drift":
+            el.style.setProperty("--py", `${(pass - 0.5) * -12}%`);
+            break;
+          case "print": {
+            // paper feeds down out of the slot; the slot masks the part still inside the printer
+            const u = out(clamp((vh - r.top) / (vh * 0.6)));
+            el.firstElementChild.style.transform = `translateY(${-(1 - u) * 22}%)`;
+            // its lines print one by one as the paper comes out
+            const lines = el.querySelectorAll("li");
+            lines.forEach((li, i) => { li.dataset.on = String(u >= 0.25 + (i / lines.length) * 0.7); });
+            break;
+          }
+        }
+      });
+    }
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(run); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+    run();
+  }
+
+  // The moulding rack: while the section is pinned, scrolling down walks sideways along all nine profiles.
+  function rackScene() {
+    const sec = document.querySelector("[data-hscroll]");
+    if (!sec || calm) return;
+    const pin = sec.querySelector(".rack-pin"), rack = sec.querySelector("[data-rack]");
+    sec.classList.add("live", "scene", "is-live");
+    let dist = 0;
+    function layout() {
+      const cs = getComputedStyle(pin);
+      const inner = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      dist = Math.max(0, rack.scrollWidth - inner + innerWidth * 0.12);
+      sec.style.height = `${innerHeight + dist * 1.15}px`;
+      run();
+    }
+    function run() {
+      const r = sec.getBoundingClientRect(), vw = innerWidth;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      rack.style.transform = `translateX(${-p * dist}px)`;
+      for (const el of rack.children) {
+        const b = el.getBoundingClientRect();
+        const k = Math.max(0, 1 - Math.abs((b.left + b.right) / 2 - vw / 2) / (vw * 0.4));
+        el.style.transform = `scale(${1 + 0.18 * k * k})`;
+      }
+    }
+    let queued = false;
+    addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; run(); }); } }, { passive: true });
+    addEventListener("resize", () => requestAnimationFrame(layout));
+    layout();
+  }
+
   /* ---------------- pages ---------------- */
 
   function initHome() {
@@ -579,7 +662,7 @@
 
     // mouldings drawn end on
     const rack = document.querySelector("[data-rack]");
-    const scale = innerWidth < 700 ? 26 : 40;
+    const scale = innerWidth < 700 ? 34 : 52;
     rack.innerHTML = MOULDINGS.map((m) => `
       <a class="profile" href="product.html?id=${m.id}">
         ${profileSVG(m, scale)}
@@ -598,7 +681,7 @@
         { name: `Orders over ${plain.format(FREE_SHIPPING)}`, price: "Free", desc: "Counted on the frames in one order" } ] },
     ];
     document.querySelector("[data-menu]").innerHTML = groups.map((g) => `
-      <div class="menu-group"><h3>${g.title}</h3><ul>${g.items.map((i) => `
+      <div class="menu-group"><h3>${g.title}</h3><ul data-fx="rise">${g.items.map((i) => `
         <li class="menu-item"><div class="row"><span>${i.name}</span><span>${i.price}</span></div><p>${i.desc}</p></li>`).join("")}</ul></div>`).join("");
   }
 
@@ -747,7 +830,7 @@
     renderBar();
     renderFoot();
     const page = document.body.dataset.page;
-    if (page === "home") { initHome(); story(); }
+    if (page === "home") { initHome(); story(); rackScene(); }
     if (page === "shop") initShop();
     if (page === "product") initProduct();
     if (page === "cart") initCart();
@@ -755,6 +838,7 @@
     updateCartCount();
     reveal();
     scrollScale();
+    scrollFx();
   });
   addEventListener("storage", (e) => { if (e.key === KEY) updateCartCount(); });
 })();

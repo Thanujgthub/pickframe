@@ -408,8 +408,6 @@ h1, h2, h3 { margin: 0; }
   .js [data-reveal].in > *:nth-child(4) { transition-delay: 240ms; }
   .js [data-reveal].in > *:nth-child(5) { transition-delay: 320ms; }
   .js [data-reveal].in > *:nth-child(n+6) { transition-delay: 400ms; }
-  .site-footer .photo { animation: drift 28s var(--ease) infinite alternate; }
-  @keyframes drift { from { transform: scale(1); } to { transform: scale(1.06); } }
 }
 
 /* ---------- responsive ---------- */
@@ -482,7 +480,8 @@ h1, h2, h3 { margin: 0; }
 .chip, .tab { transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease); }
 .chip:active, .tab:active { transform: scale(0.96); }
 .product-card .art img { transition: opacity 700ms var(--ease), transform 900ms var(--ease); }
-.product-card:hover .art img { transform: scale(1.06); }
+.product-card .art img { transform: translateY(var(--py, 0%)) scale(1.14); }
+.product-card:hover .art img { transform: translateY(var(--py, 0%)) scale(1.2); }
 .btn-ink, .btn-accent { position: relative; overflow: hidden; }
 
 .minibar {
@@ -510,8 +509,8 @@ h1, h2, h3 { margin: 0; }
   .js .h2.in { clip-path: inset(-0.1em 0 -0.1em 0); translate: 0 0; }
 
   /* the workshop slip prints line by line */
-  .js .slip li { opacity: 0; translate: 0 6px; transition: opacity 500ms var(--ease), translate 500ms var(--ease); }
-  .js .slip.in li { opacity: 1; translate: 0 0; transition-delay: calc(var(--n) * 70ms + 250ms); }
+  .js .slip li { transition: opacity 360ms var(--ease), translate 360ms var(--ease); }
+  .js .slip li[data-on="false"] { opacity: 0; translate: 0 6px; }
 
   /* soft cross-fade between pages */
   @view-transition { navigation: auto; }
@@ -534,10 +533,10 @@ h1, h2, h3 { margin: 0; }
 .obj { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; z-index: 2; pointer-events: none; }
 .obj .print { position: absolute; display: block; max-width: none; box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55); will-change: transform; } /* taste-skill-ignore: the print lies on the drawn bench and casts a shadow */
 .obj .mat-board { position: absolute; background: #f1f1ec; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); } /* taste-skill-ignore: bevel line of the drawn mat */
-.obj .bar { position: absolute; will-change: transform; }
-.obj .bar-t { background: #cfa979; }
-.obj .bar-r, .obj .bar-l { background: #b78d5e; }
-.obj .bar-b { background: #94703f; }
+.obj .rail { position: absolute; will-change: transform; }
+.obj .rail-t { background: #cfa979; }
+.obj .rail-r, .obj .rail-l { background: #b78d5e; }
+.obj .rail-b { background: #94703f; }
 .obj .glass { position: absolute; overflow: hidden; background: rgba(255, 255, 255, 0.05); will-change: transform, opacity; }
 .obj .streak { position: absolute; top: -20%; bottom: -20%; width: 34%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.32) 50%, rgba(255, 255, 255, 0)); } /* taste-skill-ignore: light crossing the drawn glass */
 .obj-caption { position: absolute; z-index: 2; font-size: var(--step-ui); color: var(--ink); opacity: 0; white-space: nowrap; transform: translateX(-50%); }
@@ -571,4 +570,30 @@ h1, h2, h3 { margin: 0; }
   .story:not(.live) .story-stage { grid-template-columns: 1fr; padding-top: 96px; }
   .obj-caption { display: none; }
   .story:not(.live) .obj { grid-row: 2; grid-column: 1; position: relative; top: 0; }
+}
+
+/* ---------- scroll journey: the rest of the site ---------- */
+
+[data-fx="rise"] > *, [data-fx="hang"], [data-fx="zoom"] { will-change: transform; }
+
+/* the nine mouldings slide past sideways while the section is pinned */
+.rack-section.live { padding: 0; }
+.rack-section.live .rack-pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 48px; padding: 64px var(--margin) 40px; overflow: hidden; }
+.rack-section.live .rack-head { margin-bottom: 0; }
+.rack-section.live .rack { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-end; gap: 112px; width: max-content; will-change: transform; }
+.rack-section.live .rack-foot { margin-top: 0; }
+.rack-section.live .rack-window { overflow-x: clip; overflow-y: visible; padding-top: 24px; }
+.rack-section.live .profile { transform-origin: 50% 100%; }
+
+/* the workshop slip feeds out of a printer slot */
+.printer { position: relative; overflow: hidden; margin-top: 56px; max-width: 480px; padding-top: 14px; }
+.printer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 14px; background: var(--ink); z-index: 2; }
+.printer .slip { margin-top: 0; will-change: transform; }
+
+.clip-media { overflow: hidden; background: var(--surface-2); }
+.clip-media video { transform-origin: 50% 50%; }
+
+@media (max-width: 860px) {
+  .rack-section.live .rack { gap: 72px; }
+  .rack-section.live .rack-pin { gap: 32px; padding-top: 72px; }
 }

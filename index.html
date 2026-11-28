@@ -44,7 +44,7 @@
     <div class="obj" role="img" aria-label="A woodblock print being framed in oak, with a white mat and glass">
       <div class="mat-board"></div>
       <img class="print" src="assets/img/sudden-shower-ohashi.jpg" alt="" width="1030" height="1500">
-      <div class="bar bar-t"></div><div class="bar bar-r"></div><div class="bar bar-b"></div><div class="bar bar-l"></div>
+      <div class="rail rail-t"></div><div class="rail rail-r"></div><div class="rail rail-b"></div><div class="rail rail-l"></div>
       <div class="glass"><div class="streak"></div></div>
     </div>
     <p class="obj-caption">Oak Slim · 40 × 50 cm print · white mat · ready to hang</p>
@@ -81,14 +81,14 @@
 
 <div class="split">
   <aside class="wall-col" aria-label="Your frame, shown on a wall">
-    <div class="wall" data-wall="shower">
+    <div class="wall" data-wall="shower" data-fx="hang">
       <div class="stage"></div>
       <p class="wall-caption"><span class="spec" data-spec>Oak Slim · 40 × 50 cm print · white mat</span><span class="credit" data-credit></span></p>
     </div>
   </aside>
 
   <div class="read-col">
-    <section class="showcase" id="pick" aria-labelledby="pick-title" data-builder>
+    <section class="showcase" id="pick" aria-labelledby="pick-title" data-builder data-fx="rise">
       <div class="tabs" role="tablist" aria-label="Mouldings" data-tabs></div>
       <div data-reveal>
         <h2 class="h2" id="pick-title" data-name>Oak Slim</h2>
@@ -119,21 +119,23 @@
   </div>
 </div>
 
-<section class="rack-section" id="mouldings" aria-labelledby="rack-title">
+<section class="rack-section" id="mouldings" aria-labelledby="rack-title" data-hscroll>
+  <div class="rack-pin">
   <div class="rack-head" data-reveal>
     <h2 class="h2" id="rack-title">Nine mouldings, end on</h2>
     <p>Every profile we cut, drawn to the same scale as if you had sawn through it. The step at the back is the rebate that holds the glass, mat and backing.</p>
   </div>
-  <div class="rack" data-rack data-reveal></div>
+  <div class="rack-window"><div class="rack" data-rack></div></div>
   <div class="rack-foot">
     <p>Prices are for an A4 print with clear glass and no mat. Every moulding comes in any size from 10 to 120 cm.</p>
     <a class="btn btn-accent" href="shop.html">Compare all nine <span data-icon="arrow"></span></a>
   </div>
+</div>
 </section>
 
 <div class="split split-2">
   <aside class="wall-col" aria-label="Your frame, with another print">
-    <div class="wall" data-wall="fireworks">
+    <div class="wall" data-wall="fireworks" data-fx="hang">
       <div class="stage"></div>
       <p class="wall-caption"><span class="spec" data-spec></span><span class="credit" data-credit></span></p>
     </div>
@@ -144,12 +146,12 @@
       <h2 class="h2" id="workshop-title">From order to wall</h2>
       <p>Each frame is made for one order. This is the week yours spends with us.</p>
       <figure class="clip" data-reveal>
-        <video autoplay muted loop playsinline preload="metadata" poster="assets/img/carpentry-03-poster.jpg" width="854" height="480" aria-label="Hands feeding a length of timber across a jointer to plane it straight">
+        <div class="clip-media"><video data-fx="zoom" autoplay muted loop playsinline preload="metadata" poster="assets/img/carpentry-03-poster.jpg" width="854" height="480" aria-label="Hands feeding a length of timber across a jointer to plane it straight">
           <source src="assets/img/carpentry-03.webm" type="video/webm">
-        </video>
+        </video></div>
         <figcaption>Planing timber straight on a jointer, the first step towards any moulding.</figcaption>
       </figure>
-      <div class="slip" data-reveal>
+      <div class="printer" data-fx="print"><div class="slip">
         <h3>Day one</h3>
         <ul>
           <li><span class="what">Order placed</span><span class="dots"></span><span class="when">any hour</span></li>
@@ -172,7 +174,7 @@
           <li><span class="what">With the courier</span><span class="dots"></span><span class="when">2 to 3 days</span></li>
         </ul>
         <div class="result"><span>A frame ready to hang</span><span>6 working days</span></div>
-      </div>
+      </div></div>
     </section>
 
     <section class="prices" id="prices" aria-labelledby="prices-title" data-art-section data-art="flowers">
@@ -183,7 +185,7 @@
 
     <section class="faq" id="questions" aria-labelledby="faq-title" data-art-section data-art="sunset">
       <h2 class="h2" id="faq-title">Before you order</h2>
-      <div class="faq-text">
+      <div class="faq-text" data-fx="rise">
         <p><strong>How do I measure my print?</strong> Measure the paper from edge to edge, width first, in centimetres. If you only want the image to show, measure the image and add a mat.</p>
         <p><strong>Is the size I enter the size of the frame?</strong> No, it is the size of the print. The mat and moulding go around it, and the card under the frame shows the outside size before you order.</p>
         <p><strong>How does my print get into the frame?</strong> Frames arrive empty with the glass fitted. Turn the clips at the back, lift out the backing board, lay your print in and close it again. No tools needed.</p>
@@ -202,7 +204,7 @@
 </main>
 
 <footer class="site-footer">
-  <img class="photo" src="assets/img/framemakers-workshop.jpg" alt="Painting of a frame-maker's workshop around 1900, with mouldings stacked by the door and framers at long benches" loading="lazy" width="1206" height="1500">
+  <img class="photo" data-fx="zoom" src="assets/img/framemakers-workshop.jpg" alt="Painting of a frame-maker's workshop around 1900, with mouldings stacked by the door and framers at long benches" loading="lazy" width="1206" height="1500">
   <div class="layer">
     <div class="foot-top">
       <ul>
